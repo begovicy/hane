@@ -1,5 +1,7 @@
 """Real browser workflow against temporary, fabricated budget data."""
 import json
+from datetime import datetime, timezone
+import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 ROOT=Path(__file__).resolve().parents[1]
@@ -8,6 +10,9 @@ def main():
         chrome=Path("C:/Program Files/Google/Chrome/Application/chrome.exe")
         b=p.chromium.launch(executable_path=str(chrome) if chrome.exists() else None,headless=True)
         page=b.new_page(viewport={"width":1440,"height":1050},accept_downloads=True)
+        # Exercise a short calendar month; do not depend on the wall clock.
+        page.clock.set_fixed_time(datetime(2027,2,15,12,tzinfo=timezone.utc))
+        capture="--capture" in sys.argv
         errors=[]
         page.on("pageerror",lambda e:errors.append(str(e)))
         page.on("dialog",lambda d:d.accept())
@@ -20,17 +25,19 @@ def main():
         expect(page.locator("#outlook svg")).to_have_count(12)
         assert page.locator("#due-list .due-row").count() > 0
         expect(page.locator("#flow-plot path")).to_have_count(3)
-        page.locator("#flow-slider").fill("31")
+        last_day=page.locator("#flow-slider").get_attribute("max")
+        assert last_day=="28",last_day
+        page.locator("#flow-slider").fill(last_day)
         expect(page.locator("#flow-forecast")).to_have_text(page.locator("#forecast").inner_text())
         expect(page.locator("#flow-actual")).to_have_text(page.locator("#net").inner_text())
         page.locator("#flow-slider").fill("1")
         expect(page.locator("#flow-actual")).to_contain_text("42.000,00")
         page.locator("#flow-slider").fill("24")
-        page.screenshot(path=str(ROOT/"docs/hane-desktop.png"),full_page=True)
-        page.screenshot(path=str(ROOT/"docs/hane-dashboard.png"))
+        if capture:page.screenshot(path=str(ROOT/"docs/hane-desktop.png"),full_page=True)
+        if capture:page.screenshot(path=str(ROOT/"docs/hane-dashboard.png"))
         page.click("#theme-toggle")
         expect(page.locator("html")).to_have_attribute("data-theme","dark")
-        page.screenshot(path=str(ROOT/"docs/hane-dark.png"))
+        if capture:page.screenshot(path=str(ROOT/"docs/hane-dark.png"))
         page.reload()
         expect(page.locator("html")).to_have_attribute("data-theme","dark")
         page.click("#theme-toggle")
@@ -78,7 +85,7 @@ def main():
         expect(page.locator("#rows tr")).to_have_count(11)
         page.set_viewport_size({"width":390,"height":844})
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
-        page.screenshot(path=str(ROOT/"docs/hane-mobile.png"),full_page=True)
+        if capture:page.screenshot(path=str(ROOT/"docs/hane-mobile.png"),full_page=True)
         assert not errors,errors
         b.close()
     print("Real browser: demo, exact installments, status, calendar dates, edit, CSV, persistence, backup/restore and mobile layout passed.")
