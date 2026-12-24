@@ -2,7 +2,13 @@
 
 Türkiye'deki günlük kullanım için tasarlanmış, açık kaynaklı ve çevrimdışı kişisel bütçe çalışma alanı. Gelir, fatura, kira, market harcaması ve taksitlerinizi tek yerde planlayın. Banka hesabı bağlamadan, üyelik oluşturmadan ve verilerinizi bir sunucuya göndermeden çalışır.
 
-![Hane — kurgusal örnek verilerle çalışan uygulama](docs/hane-desktop.png)
+![Hane — kurgusal örnek verilerle çalışan uygulama](docs/hane-dashboard.png)
+
+## 0.4 çalışma alanı
+
+Yeni masaüstü ve mobil gezinme, açık/koyu görünüm ve günlük kümülatif nakit akışı grafiği. Grafikte bir gün seçerek gerçekleşen ve planları içeren gelir-gider farkını karşılaştırın. Ay başında sıfırdan başlar; banka bakiyesi veya gelecekteki ödeme garantisi değildir. Aynı gün içindeki işlemler gün sonu net farkına dahil edilir, gün içi işlem sırası modellenmez. Negatif gün uyarısı yalnızca kaydedilmiş hareketlere dayanır.
+
+[Koyu görünüm](docs/hane-dark.png) · [Tüm masaüstü çalışma alanı](docs/hane-desktop.png) · [Mobil görünüm](docs/hane-mobile.png)
 
 ## Kullanım
 
@@ -49,7 +55,7 @@ Hane is a Turkish-language, offline household budget and installment planner. It
 Node.js is only required for automated unit tests.
 
 ~~~sh
-node --test tests/*.test.cjs
+node --test tests/ledger.test.cjs tests/import.test.cjs tests/vault.test.cjs tests/flow.test.cjs
 ~~~
 
 Optional real browser integration tests (Python and Playwright):
