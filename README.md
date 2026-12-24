@@ -71,3 +71,7 @@ python tools/test_vault_browser.py
 All sample records are fabricated. The ledger is limited to 10,000 entries and 36 installments per plan. No independent security audit has been performed.
 
 MIT License · [Security](SECURITY.md)
+
+### Başlangıç bakiyesi senaryosu
+
+Nakit akışı grafiğine geçici, pozitif veya negatif bir başlangıç bakiyesi ekleyin. Hesaplama kuruş cinsinden yapılır. Senaryo yalnızca grafiği etkiler, kayıtları ve yedekleri değiştirmez; ay değiştirildiğinde sıfırlanır. Gerçek banka bakiyesi veya finansal öneri değildir.
