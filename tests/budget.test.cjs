@@ -17,3 +17,16 @@ test('reject invalid budget assumptions',()=>{
  assert.throws(()=>H.budget(H.blank(),'2027-02','unknown',100));
  assert.throws(()=>H.budget(H.blank(),'2027-13','Market',100));
 });
+
+test('runway keeps exact monthly and cumulative differences, including empty months',()=>{
+ let db=H.append(H.blank(),{...e,kind:'income',amount:50000});
+ db=H.append(db,e);db=H.append(db,{...e,status:'planned',date:'2027-03-03',amount:20000});
+ assert.deepEqual(H.runway(db,'2027-02',3),[
+  {month:'2027-02',actual:37999,forecast:37999,cumulative:37999,records:2},
+  {month:'2027-03',actual:0,forecast:-20000,cumulative:17999,records:1},
+  {month:'2027-04',actual:0,forecast:0,cumulative:17999,records:0}
+ ]);
+ assert.equal(H.runway(db,'2199-12',12).length,1);
+ assert.throws(()=>H.runway(db,'2027-02',0));
+ assert.equal(db.entries.length,3);
+});

@@ -45,6 +45,29 @@ $('budget-form').onsubmit=e=>{e.preventDefault();safe(()=>{
 })};
 $('budget-clear').onclick=()=>{budgetScenario=null;renderBudget()};
 $('budget-category').onchange=()=>{budgetScenario=null;renderBudget()};
+function renderRunway(){
+ const months=H.runway(db,month,Number($('runway-range').value));
+ const max=Math.max(1,...months.flatMap(m=>[Math.abs(m.actual),Math.abs(m.forecast)]));
+ const body=$('runway-rows');body.replaceChildren();
+ const total=months.at(-1)?.cumulative??0;
+ $('runway-total').textContent=money(total);$('runway-total').classList.toggle('negative',total<0);
+ $('runway-negative').textContent=String(months.filter(m=>m.forecast<0).length);
+ for(const m of months){
+  const tr=element('tr'),name=element('td'),button=element('button',monthFormat.format(new Date(m.month+'-01T00:00:00Z')),'runway-month');
+  button.type='button';button.onclick=()=>safe(()=>changeMonth(m.month));name.append(button);
+  if(!m.records)name.append(element('small','Kayit yok','sub'));
+  const plot=element('td'),g=svg('svg',{viewBox:'0 0 200 26',role:'img','aria-label':'Net: '+money(m.actual)+' | Plan: '+money(m.forecast)});
+  g.append(svg('line',{x1:100,y1:0,x2:100,y2:26,class:'runway-axis'}));
+  for(const [value,y,cls] of [[m.actual,3,'runway-actual'],[m.forecast,15,'runway-plan']]){
+   const w=Math.abs(value)/max*96;
+   g.append(svg('rect',{x:value<0?100-w:100,y,width:w,height:8,rx:2,class:cls+(value<0?' deficit':'')}));
+  }
+  plot.append(g);tr.append(name,plot);
+  for(const value of [m.actual,m.forecast,m.cumulative])tr.append(element('td',money(value),value<0?'negative':''));
+  body.append(tr);
+ }
+}
+$('runway-range').onchange=renderRunway;
 function render(){
  const s=H.summary(db,month);$('month-name').textContent=monthFormat.format(new Date(month+'-01T00:00:00Z'));
  $('prev').disabled=month==='1900-01';$('next').disabled=month==='2199-12';
@@ -70,7 +93,7 @@ function render(){
   const track=element('div',undefined,'bartrack'),g=svg('svg',{viewBox:'0 0 1000 9',preserveAspectRatio:'none',role:'img','aria-label':c.category+': gerçekleşen '+money(c.paid)+', planlanan '+money(c.planned)});
   g.append(svg('rect',{x:0,y:0,width:c.paid/max*1000,height:9,class:'actual'}),svg('rect',{x:c.paid/max*1000,y:0,width:c.planned/max*1000,height:9,class:'planned'}));track.append(g);row.append(track);chart.append(row);
  }
- if(!s.categories.length)chart.append(element('p','Bu ay gider kaydı yok.','sub'));renderPlanning();renderBudget();
+ if(!s.categories.length)chart.append(element('p','Bu ay gider kaydı yok.','sub'));renderPlanning();renderBudget();renderRunway();
 }
 function renderPlanning(){
  const {overdue,due}=H.upcoming(db,today()),summary=$('due-summary'),list=$('due-list');summary.replaceChildren();list.replaceChildren();

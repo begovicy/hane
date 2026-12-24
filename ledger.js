@@ -93,6 +93,17 @@ function budget(db,month,category,limit){
  const remaining=limit-c.paid,forecastRemaining=remaining-c.planned;
  return {limit,paid:c.paid,planned:c.planned,remaining,forecastRemaining,over:forecastRemaining<0};
 }
-const api={money,dateParts,addMonths,blank,validate,append,update,remove,summary,upcoming,outlook,csv,CATEGORIES,LIMIT,MAX_AMOUNT,budget};
+function runway(db,month,count=6){
+ validate(db);dateParts(month+'-01');
+ if(![3,6,12].includes(count))throw Error('Gecersiz donem uzunlugu.');
+ const months=[];let cumulative=0;
+ for(let i=0;i<count;i++){
+  let m;try{m=addMonths(month+'-01',i).slice(0,7)}catch{break}
+  const s=summary(db,m);cumulative+=s.forecast;
+  months.push({month:m,actual:s.net,forecast:s.forecast,cumulative,records:s.entries.length});
+ }
+ return months;
+}
+const api={money,dateParts,addMonths,blank,validate,append,update,remove,summary,upcoming,outlook,csv,CATEGORIES,LIMIT,MAX_AMOUNT,budget,runway};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.Hane=api;
 })(globalThis);

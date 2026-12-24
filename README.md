@@ -92,3 +92,7 @@ Nakit akışı grafiğine geçici, pozitif veya negatif bir başlangıç bakiyes
 ### Category budget scenario
 
 Compare a temporary monthly category target with recorded paid and planned expenses using exact integer kuruş arithmetic. The projected remaining amount includes commitments; negative values indicate an overrun. Scenarios reset on month/category changes and are not saved in the ledger or included in backups. No bank balance or financial recommendation is inferred.
+
+### Forward cash-flow matrix
+
+Compare recorded actual and planned net differences for 3, 6 or 12 months from the selected month. Signed bars share one scale; cumulative values start at zero, and months without entries are explicitly marked. Select a month to navigate to its ledger. No bank balance, extrapolation, or automatic transactions. [Actual browser screenshot](docs/runway.png).
