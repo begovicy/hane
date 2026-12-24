@@ -24,6 +24,27 @@ function formReset(){
 }
 function syncForm(){const available=editing===null&&$('kind').value==='expense'&&$('status-field').value==='planned';$('installments').disabled=!available;$('schedule').disabled=!available;if(!available){$('installments').value=1;$('schedule').value='split'}$('installment-note').textContent=$('schedule').value==='repeat'?'Tutar her ay aynı kalır; kira, abonelik veya fatura gibi.':'Tutar toplam borçtur; kuruş farkı dağıtılır, faiz eklenmez.'}
 function edit(e){editing=e.id;$('form-title').textContent='Hareketi düzenle';$('submit').textContent='Kaydet';$('cancel-edit').hidden=false;$('kind').value=e.kind;$('amount').value=number.format(e.amount/100);$('date').value=e.date;$('category').value=e.category;$('note').value=e.note;$('status-field').value=e.status;syncForm();$('amount').focus()}
+let budgetScenario=null;
+function renderBudget(){
+ const target=$('budget-result');
+ if(!budgetScenario||budgetScenario.month!==month){budgetScenario=null;target.hidden=true;$('budget-limit').value='';$('budget-status').textContent='Kategori ve hedef seç.';return}
+ const r=H.budget(db,month,budgetScenario.category,budgetScenario.limit);target.hidden=false;
+ for(const [id,value] of [['budget-paid',r.paid],['budget-planned',r.planned],['budget-remaining',r.remaining],['budget-forecast',r.forecastRemaining]]){
+  $(id).textContent=money(value);$(id).classList.toggle('negative',value<0);
+ }
+ const plot=$('budget-plot'),scale=Math.max(1,r.limit,r.paid+r.planned);
+ plot.replaceChildren(svg('rect',{x:0,y:0,width:1000,height:16,class:'budget-track'}),svg('rect',{x:0,y:0,width:r.paid/scale*1000,height:16,class:'actual'}),svg('rect',{x:r.paid/scale*1000,y:0,width:r.planned/scale*1000,height:16,class:'planned'}),svg('line',{x1:Math.min(998,r.limit/scale*1000),x2:Math.min(998,r.limit/scale*1000),y1:0,y2:16,class:'budget-marker'}));
+ plot.setAttribute('aria-label',budgetScenario.category+': hedef '+money(r.limit)+', gerçekleşen '+money(r.paid)+', planlanan '+money(r.planned));
+ $('budget-status').textContent=budgetScenario.category+' · Hedef '+money(r.limit)+' · '+(r.over?'Plan dahil hedef aşılıyor.':'Plan dahil hedef içinde.');
+}
+for(const c of H.CATEGORIES){const o=element('option',c);o.value=c;$('budget-category').append(o)}
+$('budget-category').value='Market';
+$('budget-form').onsubmit=e=>{e.preventDefault();safe(()=>{
+ const raw=$('budget-limit').value.trim(),limit=/^0(?:,0{1,2})?$/.test(raw)?0:H.money(raw);
+ budgetScenario={month,category:$('budget-category').value,limit};renderBudget();
+})};
+$('budget-clear').onclick=()=>{budgetScenario=null;renderBudget()};
+$('budget-category').onchange=()=>{budgetScenario=null;renderBudget()};
 function render(){
  const s=H.summary(db,month);$('month-name').textContent=monthFormat.format(new Date(month+'-01T00:00:00Z'));
  $('prev').disabled=month==='1900-01';$('next').disabled=month==='2199-12';
@@ -49,7 +70,7 @@ function render(){
   const track=element('div',undefined,'bartrack'),g=svg('svg',{viewBox:'0 0 1000 9',preserveAspectRatio:'none',role:'img','aria-label':c.category+': gerçekleşen '+money(c.paid)+', planlanan '+money(c.planned)});
   g.append(svg('rect',{x:0,y:0,width:c.paid/max*1000,height:9,class:'actual'}),svg('rect',{x:c.paid/max*1000,y:0,width:c.planned/max*1000,height:9,class:'planned'}));track.append(g);row.append(track);chart.append(row);
  }
- if(!s.categories.length)chart.append(element('p','Bu ay gider kaydı yok.','sub'));renderPlanning();
+ if(!s.categories.length)chart.append(element('p','Bu ay gider kaydı yok.','sub'));renderPlanning();renderBudget();
 }
 function renderPlanning(){
  const {overdue,due}=H.upcoming(db,today()),summary=$('due-summary'),list=$('due-list');summary.replaceChildren();list.replaceChildren();

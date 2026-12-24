@@ -88,3 +88,7 @@ MIT License · [Security](SECURITY.md)
 ### Başlangıç bakiyesi senaryosu
 
 Nakit akışı grafiğine geçici, pozitif veya negatif bir başlangıç bakiyesi ekleyin. Hesaplama kuruş cinsinden yapılır. Senaryo yalnızca grafiği etkiler, kayıtları ve yedekleri değiştirmez; ay değiştirildiğinde sıfırlanır. Gerçek banka bakiyesi veya finansal öneri değildir.
+
+### Category budget scenario
+
+Compare a temporary monthly category target with recorded paid and planned expenses using exact integer kuruş arithmetic. The projected remaining amount includes commitments; negative values indicate an overrun. Scenarios reset on month/category changes and are not saved in the ledger or included in backups. No bank balance or financial recommendation is inferred.

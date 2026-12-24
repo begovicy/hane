@@ -87,6 +87,12 @@ function csv(db){
  const q=x=>{x=String(x);if(/^[\s]*[=+\-@]/.test(x))x="'"+x;return '"'+x.replaceAll('"','""')+'"'};
  return '\uFEFFTarih;Tür;Kategori;Tutar (TL);Durum;Açıklama\r\n'+db.entries.map(e=>[e.date,e.kind==='income'?'Gelir':'Gider',e.category,(e.amount/100).toFixed(2).replace('.',','),e.status==='paid'?'Gerçekleşti':'Planlandı',e.note].map(q).join(';')).join('\r\n')+'\r\n';
 }
-const api={money,dateParts,addMonths,blank,validate,append,update,remove,summary,upcoming,outlook,csv,CATEGORIES,LIMIT,MAX_AMOUNT};
+function budget(db,month,category,limit){
+ if(!CATEGORIES.includes(category)||!Number.isSafeInteger(limit)||limit<0||limit>MAX_AMOUNT)throw Error('Geçersiz bütçe hedefi.');
+ const c=summary(db,month).categories.find(c=>c.category===category)||{paid:0,planned:0};
+ const remaining=limit-c.paid,forecastRemaining=remaining-c.planned;
+ return {limit,paid:c.paid,planned:c.planned,remaining,forecastRemaining,over:forecastRemaining<0};
+}
+const api={money,dateParts,addMonths,blank,validate,append,update,remove,summary,upcoming,outlook,csv,CATEGORIES,LIMIT,MAX_AMOUNT,budget};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.Hane=api;
 })(globalThis);
