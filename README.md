@@ -20,9 +20,19 @@ Sürüm sayfasından kaynak ZIP dosyasını indirin, çıkartın ve `index.html`
 
 **Önemli:** Ay sonu farkı, kayıtlı gelir ve giderlerin farkıdır; banka bakiyesi ya da mali durum garantisi değildir. Taksit planı verilen toplam borcu böler; faiz, banka ücreti veya yasal vergi hesabı yapmaz. Gerçekleşen işlem, kullanıcının işaretlediği işlemdir; banka doğrulaması yoktur. Örnek değerler tamamen kurgusaldır.
 
+## Banka hareketlerini içe aktarma
+
+CSV içe aktar düğmesinden yerel TL hareket dosyasını seçin. Başlık satırı olmalıdır. Noktalı virgül, virgül veya sekme ayırıcı; UTF-8 veya Windows-1254 kodlaması; Türkçe ve noktalı ondalık tutarlar desteklenir. Tarih, işaretli tutar ve isteğe bağlı açıklama sütunlarını eşleştirin. Tarih biçimleri YYYY-AA-GG, GG.AA.YYYY ve GG/AA/YYYY'dir. Önizleme tutarları, yönleri ve hatalı satırları gösterir; seçim onaylanmadan deftere hiçbir kayıt eklenmez.
+
+Olası tekrar denetimi, gerçekleşen kayıtların tarih, yön, kuruş tutarı ve normalize edilmiş açıklamasının çokluğunu karşılaştırır. Aynı gün aynı tutarda gerçek birden fazla alışveriş olabilir; önerilen tekrar işaretleri kesin banka işlem kimliği değildir. Kullanıcı her satırı seçebilir veya kaldırabilir. Planlanan giderler otomatik olarak eşleştirilmez. Kendi hesaplarınız arasındaki transferler, iadeler ve kredi kartı ödemeleri manuel incelenmelidir; aksi halde gelir veya gider çift sayılabilir.
+
+Örnek CSV: [examples/hareketler.csv](examples/hareketler.csv). En fazla 4 MiB, 5.000 hareket ve 80 sütun. PDF/XLSX ekstre, ayrı borç/alacak sütunları, birden çok para birimi ve doğrudan banka bağlantısı desteklenmez. Gerçek banka dosyalarıyla bağımsız uyumluluk doğrulaması yapılmamıştır.
+
+![CSV önizleme ve tekrar kontrolü](docs/hane-import.png)
+
 ## Veri güvenliği ve yedekler
 
-Tarayıcı izin verirse yerel depolama kullanılır; aksi halde kayıtlar sadece oturumda kalır. Dosya URL'lerinde yerel depolama davranışı tarayıcıya göre değişebilir. Tarayıcı verisi silinebilir ve şifreli değildir. Tek sekmede kullanın; birden fazla sekme eşzamanlı düzenleme için tasarlanmamıştır. Düzenli JSON yedek alın. Yedek ve CSV kişisel mali veriler içerir. JSON geri yükleme mevcut kayıtları kullanıcı onayıyla değiştirir. Banka ekstresi içe aktarımı, senkronizasyon, döviz ve otomatik ödemeler desteklenmez.
+Tarayıcı izin verirse yerel depolama kullanılır; aksi halde kayıtlar sadece oturumda kalır. Dosya URL'lerinde yerel depolama davranışı tarayıcıya göre değişebilir. Tarayıcı verisi silinebilir ve şifreli değildir. Tek sekmede kullanın; birden fazla sekme eşzamanlı düzenleme için tasarlanmamıştır. Düzenli JSON yedek alın. Yedek ve CSV kişisel mali veriler içerir. JSON geri yükleme mevcut kayıtları kullanıcı onayıyla değiştirir. Banka hesabına doğrudan bağlantı, senkronizasyon, döviz ve otomatik ödemeler desteklenmez.
 
 ## English
 
@@ -33,7 +43,7 @@ Hane is a Turkish-language, offline household budget and installment planner. It
 Node.js is only required for automated unit tests.
 
 ~~~sh
-node --test tests/ledger.test.cjs
+node --test tests/*.test.cjs
 ~~~
 
 Optional real browser integration tests (Python and Playwright):
@@ -42,6 +52,7 @@ Optional real browser integration tests (Python and Playwright):
 python -m pip install playwright
 python -m playwright install chromium
 python tools/test_browser.py
+python tools/test_import_browser.py
 ~~~
 
 All sample records are fabricated. The ledger is limited to 10,000 entries and 36 installments per plan. No independent security audit has been performed.
