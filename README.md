@@ -4,6 +4,19 @@ Türkiye'deki günlük kullanım için tasarlanmış, açık kaynaklı ve çevri
 
 ![Hane — kurgusal örnek verilerle çalışan uygulama](docs/hane-dashboard.png)
 
+## Product walkthrough
+
+![Recorded application workflow with synthetic data](docs/cashflow-demo.gif)
+
+Daily cash-flow exploration, hypothetical opening balance and dark mode. The animation is assembled from actual browser screenshots, using only synthetic example data.
+
+[Watch the MP4 version](docs/cashflow-demo.mp4) ? [View the detail screenshot](docs/cashflow-scenario.png)
+
+Reproduce the media locally with Playwright, Chromium and FFmpeg:
+
+    python tools/record_demo.py
+
+
 ## 0.4 çalışma alanı
 
 Yeni masaüstü ve mobil gezinme, açık/koyu görünüm ve günlük kümülatif nakit akışı grafiği. Grafikte bir gün seçerek gerçekleşen ve planları içeren gelir-gider farkını karşılaştırın. Ay başında sıfırdan başlar; banka bakiyesi veya gelecekteki ödeme garantisi değildir. Aynı gün içindeki işlemler gün sonu net farkına dahil edilir, gün içi işlem sırası modellenmez. Negatif gün uyarısı yalnızca kaydedilmiş hareketlere dayanır.
