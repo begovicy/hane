@@ -30,6 +30,12 @@ Olası tekrar denetimi, gerçekleşen kayıtların tarih, yön, kuruş tutarı v
 
 ![CSV önizleme ve tekrar kontrolü](docs/hane-import.png)
 
+## Şifreli yedek
+
+Şifreli yedek düğmesiyle parola korumalı .hane dosyası indirin. Şifreli yedek aç düğmesiyle dosyayı seçin, parolayı girin ve geri yüklemeyi onaylayın. Web Crypto API kullanılır: AES-256-GCM, 128 bit doğrulama etiketi, PBKDF2-HMAC-SHA256 (600.000 iterasyon), her dosya için rastgele 16 bayt salt ve 12 bayt nonce. Biçim sürümlüdür. Yanlış parola veya değiştirilmiş şifreli veri reddedilir. Parola en az 12 karakter olmalıdır; benzersiz, güçlü ve uzun bir parola kullanın. Unutulan parola kurtarılamaz.
+
+Bu özellik yalnızca indirilen şifreli yedeği korur. Tarayıcıdaki çalışma verileri, açık JSON ve CSV dosyaları şifrelenmez. Güvenilmeyen cihaz veya tarayıcı uzantılarına karşı koruma sağlamaz. Web Crypto desteği olmayan ortamlarda şifreleme kullanılamaz. Bağımsız kriptografik güvenlik incelemesi yapılmamıştır.
+
 ## Veri güvenliği ve yedekler
 
 Tarayıcı izin verirse yerel depolama kullanılır; aksi halde kayıtlar sadece oturumda kalır. Dosya URL'lerinde yerel depolama davranışı tarayıcıya göre değişebilir. Tarayıcı verisi silinebilir ve şifreli değildir. Tek sekmede kullanın; birden fazla sekme eşzamanlı düzenleme için tasarlanmamıştır. Düzenli JSON yedek alın. Yedek ve CSV kişisel mali veriler içerir. JSON geri yükleme mevcut kayıtları kullanıcı onayıyla değiştirir. Banka hesabına doğrudan bağlantı, senkronizasyon, döviz ve otomatik ödemeler desteklenmez.
@@ -53,6 +59,7 @@ python -m pip install playwright
 python -m playwright install chromium
 python tools/test_browser.py
 python tools/test_import_browser.py
+python tools/test_vault_browser.py
 ~~~
 
 All sample records are fabricated. The ledger is limited to 10,000 entries and 36 installments per plan. No independent security audit has been performed.
